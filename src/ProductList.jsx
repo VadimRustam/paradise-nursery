@@ -1,0 +1,9 @@
+import {useDispatch,useSelector} from 'react-redux';
+import {addItem} from './CartSlice';
+const groups=[
+['Air-purifying plants',[['Snake Plant',15],['Peace Lily',20],['Spider Plant',12],['Aloe Vera',14],['Rubber Plant',25],['Boston Fern',18]]],
+['Aromatic plants',[['Lavender',16],['Rosemary',10],['Mint',8],['Basil',9],['Jasmine',22],['Lemon Balm',11]]],
+['Tropical plants',[['Monstera',30],['Philodendron',24],['Calathea',26],['Areca Palm',28],['Bird of Paradise',35],['Anthurium',29]]]];
+const plants=groups.map(([category,entries],g)=>({category,items:entries.map(([name,price],i)=>({id:g*6+i+1,name,price,image:import.meta.env.BASE_URL+'plants/plant-'+(g*6+i+1)+'.svg'}))}));
+export function Header({navigate}){const count=useSelector(s=>s.cart.items.reduce((n,i)=>n+i.quantity,0));return <header><button className="brand" onClick={()=>navigate('home')}>Paradise Nursery</button><button onClick={()=>navigate('products')}>Plants</button><button aria-label={'Shopping cart, '+count+' items'} onClick={()=>navigate('cart')}>🛒 Cart ({count})</button></header>}
+export default function ProductList({navigate}){const dispatch=useDispatch();const items=useSelector(s=>s.cart.items);return <><Header navigate={navigate}/><main className="catalog"><h1>Our plants</h1>{plants.map(({category,items:products})=><section key={category}><h2>{category}</h2><div className="grid">{products.map(plant=>{const added=items.some(i=>i.id===plant.id);return <article className="product" key={plant.id}><img src={plant.image} alt={plant.name}/><h3>{plant.name}</h3><p>A beautiful addition to your indoor garden.</p><strong>${plant.price.toFixed(2)}</strong><button disabled={added} onClick={()=>dispatch(addItem(plant))}>{added?'Added to Cart':'Add to Cart'}</button></article>})}</div></section>)}</main></>}
